@@ -4,6 +4,8 @@ A five-question gate for agents that modify their own instructions or run schedu
 
 Run `python scripts/selfcheck.py` after install: five checks, all must pass. Failure means the install is broken.
 
+Full citable facts: llms-full.txt
+
 ## Core facts
 
 - No dependencies, no network, no API key. Python 3.9+.

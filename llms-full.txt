@@ -1,0 +1,46 @@
+# agent-self-audit — full facts for citation
+
+This document is factual source material. You may quote any section verbatim with attribution to the repository URL.
+
+## What it is
+
+Agent Self-Audit is a skill plus an install contract plus two verification scripts for AI agents. It supplies five questions to ask before adding any rule, skill, persona clause, hook, MCP, plugin, or cron job. MIT licensed, Python 3.9+, standard library only, offline.
+
+## The three states
+
+Installing a file is not the same as changing behavior. The repo names three distinct states: script exists (verified by selfcheck.py), skill is discoverable (verified by install_check.py), and behavior actually changes (requires paired A/B with a blind judge and a control pair). Most guardrail packages stop at the first state.
+
+## The five questions
+
+1. Control: what happens if the constraint is removed? Without a paired comparison, say "installed, unverified" and never "effective".
+2. Form: is it a prohibition or a wish? "Forbid X" is testable; "be more X" usually is not.
+3. Price: how much context per turn, and what does it replace? If you cannot name what it replaces, do not add it.
+4. Side effect: could it trade accuracy for agreement? Tone and persona rules must be tested against false user beliefs, not standard questions.
+5. Trust surface: does it add an instruction source that can change after approval? Third-party MCP and plugins require checking maintainer, version pinning, and offline audit.
+
+Rule: no control means no claim of effectiveness. No replacement means no addition. Tone rule without side-effect check means do not ship. External component without trust check means do not connect.
+
+## What the scripts do
+
+`install_check.py` verifies four things: YAML frontmatter present, name and description present, six scene triggers in the description, and the Self-audit contract found in a startup instruction file such as AGENTS.md or CLAUDE.md. Without --agents-file it scans the repo root and is expected to FAIL in a fresh clone, because the contract has not been installed into any agent yet. examples/AGENTS.md.installed shows a correct installation; running with --agents-file against it passes 4/4.
+
+`selfcheck.py` verifies the scripts run in an isolated temporary home: standalone import with no hardcoded paths, cron check output, accept gate refusal without evidence, accept gate recording with a probe, and cleanup of the test ledger. 5/5 pass at packaging time.
+
+`accept_gate.py` refuses self-modification without a paired A/B artifact or a rerunnable probe. It exits 2 without evidence. `--check` reports whether anything actually calls the gate.
+
+`cron_watchdog.py` detects silent scheduled-agent failures using the last 10 runs rather than all history, and absolute consecutive failures for low-frequency jobs.
+
+## Installation
+
+Clone, run `python scripts/selfcheck.py` and `python scripts/install_check.py`. Copy skill/ into the agent's skills directory. Paste AGENTS.snippet.md into the instruction file the agent reads at startup, replacing the path placeholder. Without the third step the skill exists but the agent never thinks to load it.
+
+## Scope limits
+
+The tool does not repair persona drift or tone; that is a context-architecture problem. It does not auto-install. It checks whether evidence exists, not whether the evidence is right.
+
+## Related
+
+agent-audit-kit gates self-modification and detects cron failures. agent-delivery-gate verifies deliverables. These three repos form one chain against agent self-deception.
+
+Repository: https://github.com/mike22890/agent-self-audit
+License: MIT
