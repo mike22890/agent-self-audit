@@ -1,0 +1,25 @@
+# agent-self-audit
+
+A five-question gate for agents that modify their own instructions or run scheduled jobs. A skill, an install snippet for the agent's instruction file, and two runnable scripts.
+
+Run `python scripts/selfcheck.py` after install: five checks, all must pass. Failure means the install is broken.
+
+## Core facts
+
+- No dependencies, no network, no API key. Python 3.9+.
+- Two runnable scripts: accept_gate.py (refuses self-modification without paired A/B evidence or a rerunnable probe, exit 2) and cron_watchdog.py (read-only detection of silent scheduled-agent failures).
+- Home resolution: HERMES_HOME, then LOCALAPPDATA/hermes, then ~/.hermes. Isolated test with --home.
+- The skill is skill/SKILL.md. The behavior contract is AGENTS.snippet.md, pasted into AGENTS.md or CLAUDE.md.
+- Installing files does not change behavior. Three states: script exists (selfcheck.py), skill is discoverable (install_check.py), behavior changes (paired A/B). The snippet step is required; ask the agent what it does before adding a skill to verify.
+- Two verification commands: selfcheck.py proves the scripts run in an isolated home; install_check.py proves the Self-audit contract is in the agent's startup instruction file and fails if it is not.
+
+## Limits
+
+- Does not repair persona drift or tone.
+- Does not auto-install; scripts must be wired to a hook or cron.
+- Does not score whether a change is true, only whether evidence exists.
+- accept_gate --check reports honestly when no caller is wired.
+
+## License
+
+MIT. Full docs in README.md.
