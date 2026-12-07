@@ -1,6 +1,24 @@
 # agent-self-audit
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Python](https://img.shields.io/badge/python-3.9%2B-green.svg)](README.md) [![Stdlib only](https://img.shields.io/badge/runtime-stdlib-brightgreen.svg)](README.md)
+
 Five questions before an agent adds any rule, skill, persona clause, hook, MCP, plugin, or cron job — plus runnable scripts that refuse self-modification without evidence and detect silent scheduled-agent failures.
+
+> First link in a three-part chain: **will the agent actually use a guardrail after installing it?** → [agent-audit-kit](https://github.com/mike22890/agent-audit-kit) (did a self-change get evidence, is a scheduled agent silently failing?) → [agent-delivery-gate](https://github.com/mike22890/agent-delivery-gate) (is the deliverable real?).
+
+**Proof, not promise.** Run this after cloning:
+
+```
+$ python scripts/install_check.py --agents-file examples/AGENTS.md.installed
+[PASS] frontmatter 契约: 有 YAML frontmatter
+[PASS] name+description: name=True, description=True
+[PASS] 触发词覆盖: 六个场景词全在
+[PASS] 行为契约在场: 已装进: AGENTS.md.installed
+
+4 项，FAIL 0
+```
+
+Without `--agents-file`, the same command is expected to FAIL in a fresh clone — that is the point: the skill file exists but no agent was told to load it. The check catches exactly the "installed but useless" case.
 
 The point is not more rules. It is a way to tell whether a rule is worth its context, with evidence you can rerun.
 
